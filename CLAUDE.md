@@ -21,7 +21,7 @@ consequences that do not apply anywhere else:
    would mean the contract is not self-sufficient. Adding such a dependency here is how that happens.
    The enforcer's `bannedDependencies` rule (`IMP-M0-02`) fails `validate` if either appears, at any
    scope, so this doesn't rely on anyone remembering to check it by hand.
-2. **Java 21 is the maximum, not the target.** Game code runs in Espresso as a Java 21 guest. A
+2. **Java 21 is the maximum, not the target.** Game code runs on Java 21, in a gVisor sandbox. A
    Java 22+ API compiles here and fails at run time inside a sandbox, which is the worst place to
    find out.
 3. **Javadoc on every public type is enforced by Checkstyle**, not by review. This is the one

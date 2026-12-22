@@ -7,8 +7,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * The round-trip engine (§5): opaque game state, action payloads and effect payloads cross the
- * Espresso boundary as JSON strings, produced and consumed only here, so the guest bridge, the
- * local test harness and the upload validator apply identical rules (GRMP-F4).
+ * sandbox boundary as JSON strings, produced and consumed only here, so the guest bridge, the local
+ * test harness and the upload validator apply identical rules (GRMP-F4).
  */
 public final class GdkSerialization {
 

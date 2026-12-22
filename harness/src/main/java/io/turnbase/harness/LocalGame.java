@@ -30,9 +30,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The game backend as an ordinary object in the harness's own JVM ({@code test-harness.md} §2): no
- * Espresso, no sandbox, state held in a field. After {@code onInit} and after <em>every</em>
- * handler that returns state, the state goes through the executing serialization round trip ({@code
- * §6}, FR-HARNESS-010) using the GDK Host's {@code ObjectMapper} configuration, from {@link
+ * sandbox, state held in a field. After {@code onInit} and after <em>every</em> handler that
+ * returns state, the state goes through the executing serialization round trip ({@code §6},
+ * FR-HARNESS-010) using the GDK Host's {@code ObjectMapper} configuration, from {@link
  * GdkSerialization}.
  */
 public final class LocalGame {

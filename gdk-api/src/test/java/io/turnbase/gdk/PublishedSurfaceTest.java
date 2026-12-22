@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  * Turns IMP-M0-02's Done-when clause into assertions rather than an impression.
  *
  * <p>Two things fail silently if left unchecked: a Java 22+ API compiles here but dies at run time
- * inside Espresso (turnbase-sdk/CLAUDE.md), and a package missing {@code @NullMarked} silently
+ * inside a sandbox (turnbase-sdk/CLAUDE.md), and a package missing {@code @NullMarked} silently
  * stops being part of the published nullness contract. Neither shows up as a compile error, so both
  * need a runtime assertion instead.
  */

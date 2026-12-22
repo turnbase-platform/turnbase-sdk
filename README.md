@@ -30,7 +30,7 @@ npm ci
 npm run lint && npm run typecheck && npm run build && npm test
 ```
 
-Toolchain is pinned in `.sdkmanrc` (`21.0.2-graalce`) and `.nvmrc` (`22.20.0`). Enable the local
+Toolchain is pinned in `.sdkmanrc` (Temurin 21) and `.nvmrc` (`22.20.0`). Enable the local
 fast-fail once per clone:
 
 ```bash

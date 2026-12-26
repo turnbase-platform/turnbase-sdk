@@ -10,7 +10,7 @@ and one npm package; none depends on `turnbase-common` or `turnbase-game-host`. 
 |---|---|
 | `gdk-api/` | Java interfaces, records and enums only: `TurnBaseGame` and its `io.turnbase.gdk.context`, `io.turnbase.gdk.effect`, `io.turnbase.gdk.result`, `io.turnbase.gdk.model` types |
 | `serialization/` | `GdkSerialization` and `GdkObjectMapper`: the JSON rules shared by host and harness |
-| `bundle-validator/` | `BundleValidator`: manifest and backend-JAR checks, used by the platform at upload and by the harness before launch. `io.turnbase.bundle.scan`: `ContentScanner`, the published content rules (`rules.json`), and `CheckCommand`, which is `turnbase-check.jar` |
+| `bundle-validator/` | `BundleValidator`: manifest and backend-JAR checks, used by the platform at upload and by the harness before launch. `io.turnbase.bundle.scan`: `BundleCheck`, the one upload check that the platform, the harness and `turnbase-check.jar` all run (limits, validity, content rules); `ContentScanner`, the published content rules (`rules.json`), and `CheckCommand`, which is `turnbase-check.jar` |
 | `harness/` | Local test harness: `HarnessMain`, `HarnessServer`, `MockOrchestration`, `PreLaunchCheck` |
 | `src/main/ts/` | npm `@turnbase-platform/gdk`: `TurnBaseClient` and wire types |
 

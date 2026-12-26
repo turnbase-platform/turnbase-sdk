@@ -40,7 +40,7 @@ git config core.hooksPath .githooks
 ## Check a finished game
 
 `turnbase-check.jar` (attached to each release from 0.2.0 on, and built at
-`bundle-validator/target/turnbase-check.jar`) runs the same check on a bundle as the platform does at
+`bundle-validator/target/turnbase-check.jar`) runs the same check (`BundleCheck`) on a bundle as the platform does at
 upload:
 
 ```bash

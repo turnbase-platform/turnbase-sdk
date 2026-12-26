@@ -72,10 +72,10 @@ class CheckCommandTest {
   }
 
   @Test
-  void aBundleOverTheUploadLimitIsRefusedWithoutReadingIt() throws IOException {
+  void aBundleOverTheUploadLimitIsRefused() throws IOException {
     Path big = tmp.resolve("big.zip");
     try (RandomAccessFile file = new RandomAccessFile(big.toFile(), "rw")) {
-      file.setLength(CheckCommand.MAX_BUNDLE_BYTES + 1);
+      file.setLength(BundleCheck.Limits.USER_GAME.bundleBytes() + 1);
     }
     assertThat(run(big.toString())).isEqualTo(1);
     assertThat(text()).contains("FAIL    bundle.size  ").contains("64 MB");

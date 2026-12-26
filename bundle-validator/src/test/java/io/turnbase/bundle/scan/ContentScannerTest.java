@@ -431,7 +431,7 @@ class ContentScannerTest {
                 .file("frontend/a.woff2", "wOF2\0")
                 .file("frontend/a.m4a", "\0\0\0\u0020ftypM4A ")
                 .file("frontend/a.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
-                .file("info.md", "# Rules")
+                .file("README.md", "# Rules")
                 .file("LICENSE", "Apache")
                 .file("frontend/empty.css", ""));
 

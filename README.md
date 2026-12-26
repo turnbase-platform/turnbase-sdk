@@ -37,6 +37,27 @@ fast-fail once per clone:
 git config core.hooksPath .githooks
 ```
 
+## Check a finished game
+
+`turnbase-check.jar` (attached to each release from 0.2.0 on, and built at
+`bundle-validator/target/turnbase-check.jar`) runs the same check on a bundle as the platform does at
+upload:
+
+```bash
+java -jar turnbase-check.jar my-game.zip
+```
+
+Every rule, with its reason and its fix, is in [docs/game-guidelines.md](docs/game-guidelines.md). That
+file is written from `bundle-validator/src/main/resources/scan/rules.json`. After a change to the rules,
+raise their `version` and write the file again:
+
+```bash
+java -jar bundle-validator/target/turnbase-check.jar --guidelines > docs/game-guidelines.md
+```
+
+Build the frontend without minifying: leave out esbuild's `--minify`, or set Vite's `build.minify` to
+`false`. Reviewers must be able to read a game.
+
 ## Source layout
 
 TypeScript lives under `src/main/ts/` (tests under `src/test/ts/`), matching Maven's

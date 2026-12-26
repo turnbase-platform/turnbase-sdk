@@ -186,6 +186,77 @@ class ManifestValidatorTest {
   }
 
   @Test
+  void acceptsDeclarationsAboutContentAndTheirAbsence() throws Exception {
+    JsonNode manifest = parse(VALID_MANIFEST);
+    ((com.fasterxml.jackson.databind.node.ObjectNode) manifest)
+        .setAll(
+            (com.fasterxml.jackson.databind.node.ObjectNode)
+                parse(
+                    """
+                    { "ageRating": 12, "contentWarnings": ["violence", "flashing-lights"],
+                      "license": "Apache-2.0",
+                      "assetCredits": [
+                        { "name": "Card sounds", "author": "A. Author", "license": "CC0-1.0" },
+                        { "name": "Font", "author": "B. Author", "license": "OFL-1.1",
+                          "source": "https://example.com/font" } ] }
+                    """));
+
+    ManifestValidationResult result = validator.validate(manifest);
+
+    assertThat(result.errors()).isEmpty();
+    assertThat(result.warnings()).isEmpty();
+  }
+
+  @Test
+  void rejectsMalformedDeclarationsAboutContent() throws Exception {
+    for (List<String> declaration :
+        List.of(
+            List.of("ageRating", "13"),
+            List.of("ageRating", "\"12\""),
+            List.of("contentWarnings", "\"violence\""),
+            List.of("contentWarnings", "[\"spoilers\"]"),
+            List.of("contentWarnings", "[\"blood\", \"blood\"]"),
+            List.of("license", "\"\""),
+            List.of("assetCredits", "{}"),
+            List.of("assetCredits", "[{ \"name\": \"A\", \"author\": \"B\" }]"),
+            List.of(
+                "assetCredits",
+                "[{ \"name\": \"A\", \"author\": \"B\", \"license\": \"MIT\","
+                    + " \"source\": \"javascript:alert(1)\" }]"))) {
+      JsonNode manifest = parse(VALID_MANIFEST);
+      ((com.fasterxml.jackson.databind.node.ObjectNode) manifest)
+          .set(declaration.get(0), parse(declaration.get(1)));
+
+      ManifestValidationResult result = validator.validate(manifest);
+
+      assertThat(result.errors())
+          .as(declaration.toString())
+          .extracting(Finding::code)
+          .isNotEmpty()
+          .allMatch(code -> code.startsWith("manifest." + declaration.get(0)));
+    }
+  }
+
+  @Test
+  void warnsOnUnrecognizedKeyInAnAssetCredit() throws Exception {
+    JsonNode manifest = parse(VALID_MANIFEST);
+    ((com.fasterxml.jackson.databind.node.ObjectNode) manifest)
+        .set(
+            "assetCredits",
+            parse(
+                """
+                [{ "name": "A", "author": "B", "license": "MIT", "sauce": "https://example.com" }]
+                """));
+
+    ManifestValidationResult result = validator.validate(manifest);
+
+    assertThat(result.valid()).isTrue();
+    assertThat(result.warnings())
+        .extracting(Finding::code)
+        .containsExactly("manifest.assetCredits[0].sauce");
+  }
+
+  @Test
   void warnsOnUnrecognizedKeyWithoutFailingValidation() throws Exception {
     JsonNode manifest = parse(VALID_MANIFEST);
     ((com.fasterxml.jackson.databind.node.ObjectNode) manifest).put("capabilites", true);

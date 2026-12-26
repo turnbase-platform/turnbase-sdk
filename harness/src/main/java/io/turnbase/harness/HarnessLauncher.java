@@ -4,6 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.turnbase.bundle.BundleValidator;
 import io.turnbase.bundle.Finding;
 import io.turnbase.bundle.Severity;
+import io.turnbase.bundle.scan.Outcome;
+import io.turnbase.bundle.scan.ScanReport;
+import io.turnbase.bundle.scan.ScanRules;
+import io.turnbase.bundle.scan.ScanText;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -70,6 +74,7 @@ public final class HarnessLauncher {
               + ": "
               + f.message());
     }
+    check.content().ifPresent(report -> printContent(report, out));
     if (!check.launch()) {
       throw new LaunchRefusedException("bundle validation failed; the harness did not launch");
     }
@@ -132,5 +137,15 @@ public final class HarnessLauncher {
     out.println(
         "Harness ready: " + server.shellOrigin() + "/  (game: " + server.gameOrigin() + ")");
     return server;
+  }
+
+  private static void printContent(ScanReport report, PrintStream out) {
+    ScanText.lines(report, ScanRules.load()).forEach(out::println);
+    if (!report.passed()) {
+      out.println(
+          "The upload check would refuse this game ("
+              + report.count(Outcome.FAIL)
+              + " to fix). It still runs here.");
+    }
   }
 }

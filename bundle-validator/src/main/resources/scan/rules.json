@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "guidelines": "https://github.com/turnbase-platform/turnbase-sdk/blob/master/docs/game-guidelines.md",
+  "rules": [
+    {
+      "id": "TB-BE-001",
+      "result": "FAIL",
+      "title": "Only the listed Java classes",
+      "why": "A game backend computes the next state and nothing else. It needs no network, no files and no other libraries at run time, so everything outside the list is refused.",
+      "fix": "Remove the use, or replace it with a listed class, the SDK or your own code inside the JAR.",
+      "example": "new java.net.Socket(\"example.com\", 80)"
+    },
+    {
+      "id": "TB-BE-002",
+      "result": "FAIL",
+      "title": "No threads, processes, class loading or environment",
+      "why": "These parts of java.lang reach the machine under the game. A game runs one call at a time and gets everything it may know through its context.",
+      "fix": "Remove the call. Settings belong in the manifest's parameters, and work belongs in the call that needs it.",
+      "example": "System.getenv(\"HOME\"), new Thread(...), System.exit(0)"
+    },
+    {
+      "id": "TB-BE-003",
+      "result": "FAIL",
+      "title": "No reflection or method handles",
+      "why": "Reflection reaches classes by a name made at run time, so nobody can tell from the code what is used.",
+      "fix": "Call the class directly, or choose between implementations with a switch.",
+      "example": "Class.forName(name).getMethods()"
+    },
+    {
+      "id": "TB-BE-004",
+      "result": "FAIL",
+      "title": "Only the Java compiler's own dynamic calls",
+      "why": "Lambdas, string joining, records and pattern matching compile to dynamic calls through known factories. Any other factory can link code nobody sees.",
+      "fix": "Compile with javac and without tools that rewrite class files.",
+      "example": "an invokedynamic instruction with a bootstrap method of your own"
+    },
+    {
+      "id": "TB-BE-005",
+      "result": "FAIL",
+      "title": "No native methods",
+      "why": "Native code cannot be checked and does not follow Java's rules.",
+      "fix": "Write the method in Java.",
+      "example": "native int fastMove(int board);"
+    },
+    {
+      "id": "TB-BE-006",
+      "result": "FAIL",
+      "title": "No agents or access grants in the JAR manifest",
+      "why": "These manifest entries change how Java itself runs or bring in other files.",
+      "fix": "Remove the named line from META-INF/MANIFEST.MF.",
+      "example": "Premain-Class: com.example.Agent"
+    },
+    {
+      "id": "TB-BE-007",
+      "result": "FAIL",
+      "title": "No archive inside the JAR",
+      "why": "Java does not load a JAR inside a JAR, so it is either useless or hidden.",
+      "fix": "Unpack the library's classes into the JAR (a shaded or fat JAR), or remove it.",
+      "example": "lib/other.jar inside backend/game.jar"
+    },
+    {
+      "id": "TB-BE-008",
+      "result": "FAIL",
+      "title": "Every class in its own package and place",
+      "why": "A class without a package, in the wrong place or with a name that belongs to Java or the platform can stand in for another class.",
+      "fix": "Put the class in a package of your own, and build the JAR with a normal build tool.",
+      "example": "Game.class at the top of the JAR, or a class named java.util.Helper"
+    },
+    {
+      "id": "TB-BE-009",
+      "result": "FAIL",
+      "title": "Every class can be read",
+      "why": "A class file that cannot be read cannot be checked.",
+      "fix": "Rebuild the JAR from a clean checkout.",
+      "example": "a damaged .class file"
+    },
+    {
+      "id": "TB-BE-010",
+      "result": "REVIEW",
+      "title": "Random numbers come from the seed",
+      "why": "With the seed a game can be replayed and a complaint can be checked. Without it nobody can tell whether the dice were fair.",
+      "fix": "Create one java.util.Random from InitContext.seed() and keep what you need in the state.",
+      "example": "Math.random(), new Random(), UUID.randomUUID()"
+    },
+    {
+      "id": "TB-BE-011",
+      "result": "REVIEW",
+      "title": "No clock readings",
+      "why": "A result that depends on the time cannot be replayed.",
+      "fix": "Leave time out of the rules. A countdown that is only shown belongs in the frontend.",
+      "example": "System.currentTimeMillis(), Instant.now()"
+    },
+    {
+      "id": "TB-FE-001",
+      "result": "FAIL",
+      "title": "No script or frame from another address",
+      "why": "Code loaded from another address can change after the check. The browser blocks it as well, so it never works on the platform.",
+      "fix": "Put the script in the bundle. Remove the frame.",
+      "example": "import(\"https://cdn.example.com/lib.js\")"
+    },
+    {
+      "id": "TB-FE-002",
+      "result": "REVIEW",
+      "title": "No other outside address",
+      "why": "The browser blocks calls to other addresses. An address in the code can also lead players away from the platform.",
+      "fix": "Put the file in the bundle and use a relative address. Tell the reviewer what a remaining link is for.",
+      "example": "fetch(\"https://api.example.com/score\")"
+    },
+    {
+      "id": "TB-FE-003",
+      "result": "REVIEW",
+      "title": "No text run as code",
+      "why": "Code made from text at run time cannot be read beforehand.",
+      "fix": "Write the code as code: pass a function to setTimeout, use JSON.parse for data.",
+      "example": "eval(text), new Function(text), setTimeout(\"step()\", 100)"
+    },
+    {
+      "id": "TB-FE-004",
+      "result": "FAIL",
+      "title": "No minified code",
+      "why": "Reviewers must be able to read the code. This includes libraries, and a source map does not replace readable code, because nobody can tell whether it belongs to the file.",
+      "fix": "Build without minifying. For a library, use its readable build.",
+      "example": "function a(b,c){return b+c}var d=a(1,2) and so on, on one long line"
+    },
+    {
+      "id": "TB-FE-005",
+      "result": "REVIEW",
+      "title": "No service workers, direct connections or cookies",
+      "why": "The platform's frame blocks them or gives them nothing to do. A game that tries is worth a look.",
+      "fix": "Remove the use. Everything between players goes through the SDK.",
+      "example": "new RTCPeerConnection(), document.cookie"
+    },
+    {
+      "id": "TB-FE-006",
+      "result": "REVIEW",
+      "title": "WebAssembly is looked at",
+      "why": "WebAssembly is allowed but cannot be read like source code.",
+      "fix": "Nothing to fix. Tell the reviewer where the source is and how it was built.",
+      "example": "WebAssembly.instantiate(bytes)"
+    },
+    {
+      "id": "TB-FE-007",
+      "result": "REVIEW",
+      "title": "No hidden logic",
+      "why": "Encoded text tables, scrambled control flow and long encoded text exist to stop people from reading the code.",
+      "fix": "Build without an obfuscator. Ship data as a file of its own, such as JSON or an image.",
+      "example": "const _0x4f2a = [\"\\x68\\x65\"]; while (true) { switch (order[i++]) { ... } }"
+    },
+    {
+      "id": "TB-FE-008",
+      "result": "REVIEW",
+      "title": "No names of known coin miners",
+      "why": "A game must not use the player's computer to earn money.",
+      "fix": "Remove the library. If the name means something else in your game, tell the reviewer.",
+      "example": "coinhive, cryptonight, stratum+tcp"
+    },
+    {
+      "id": "TB-FE-009",
+      "result": "REVIEW",
+      "title": "Every script can be read",
+      "why": "A script that cannot be read as JavaScript cannot be checked by the other rules.",
+      "fix": "Check the named line. Split a file that is too large.",
+      "example": "a string that is never closed"
+    },
+    {
+      "id": "TB-FI-001",
+      "result": "FAIL",
+      "title": "Only listed file types, with matching content",
+      "why": "A file that is not what its name says has no honest reason to be in a bundle.",
+      "fix": "Remove the file, or save it in a listed format with the right ending.",
+      "example": "a ZIP file named board.png, or notes.docx"
+    },
+    {
+      "id": "TB-FI-002",
+      "result": "FAIL",
+      "title": "No hidden files",
+      "why": "Hidden files come from tools and may hold keys or passwords.",
+      "fix": "Leave the file out of the bundle.",
+      "example": ".env, .git/config, __MACOSX/"
+    },
+    {
+      "id": "TB-FI-003",
+      "result": "FAIL",
+      "title": "No programs",
+      "why": "A game consists of one Java backend and files for the browser. Nothing else is ever started.",
+      "fix": "Remove the file.",
+      "example": "tools/run.sh, helper.exe"
+    },
+    {
+      "id": "TB-MF-001",
+      "result": "FAIL",
+      "title": "The manifest declares an age rating",
+      "why": "Players and parents must see it before they start a game.",
+      "fix": "Add \"ageRating\" with 3, 7, 12, 16 or 18.",
+      "example": "\"ageRating\": 7"
+    },
+    {
+      "id": "TB-MF-002",
+      "result": "FAIL",
+      "title": "The manifest declares content warnings",
+      "why": "Players must be able to avoid content. An empty list says there is nothing to warn about, and a missing one says nothing.",
+      "fix": "Add \"contentWarnings\" with the warnings that apply, or [] for none.",
+      "example": "\"contentWarnings\": [\"violence\"]"
+    },
+    {
+      "id": "TB-MF-003",
+      "result": "FAIL",
+      "title": "The manifest declares a licence",
+      "why": "The platform may only serve what it is allowed to serve.",
+      "fix": "Add \"license\", such as an SPDX name or \"All rights reserved\".",
+      "example": "\"license\": \"Apache-2.0\""
+    },
+    {
+      "id": "TB-MF-004",
+      "result": "FAIL",
+      "title": "The manifest credits assets made by others",
+      "why": "Pictures, sounds, fonts and code by others need their author's permission. An empty list says that everything is your own work.",
+      "fix": "Add \"assetCredits\" with name, author and licence of each, or [] for none.",
+      "example": "\"assetCredits\": [{ \"name\": \"Card sounds\", \"author\": \"A. Author\", \"license\": \"CC0-1.0\" }]"
+    },
+    {
+      "id": "TB-LB-001",
+      "result": "REVIEW",
+      "title": "No library with a published security hole",
+      "why": "A known hole is the easiest one to use. The list ships with the rules and covers only libraries that name themselves in the bundle.",
+      "fix": "Update the library to the named version or a later one.",
+      "example": "jQuery 3.4.1"
+    }
+  ],
+  "backend": {
+    "allowedPackages": [
+      "java.lang",
+      "java.lang.annotation",
+      "java.math",
+      "java.nio.charset",
+      "java.text",
+      "java.time",
+      "java.time.chrono",
+      "java.time.format",
+      "java.time.temporal",
+      "java.util",
+      "java.util.function",
+      "java.util.regex",
+      "java.util.stream",
+      "com.fasterxml.jackson.annotation"
+    ],
+    "allowedPackageTrees": ["io.turnbase.gdk"],
+    "allowedClasses": [
+      "java.io.IOException",
+      "java.io.Serializable",
+      "java.io.UncheckedIOException",
+      "java.lang.constant.ClassDesc"
+    ],
+    "excludedClasses": ["java.util.Formatter"],
+    "forbiddenClasses": [
+      "java.lang.ClassLoader",
+      "java.lang.ClassValue",
+      "java.lang.InheritableThreadLocal",
+      "java.lang.Module",
+      "java.lang.ModuleLayer",
+      "java.lang.Package",
+      "java.lang.Process",
+      "java.lang.ProcessBuilder",
+      "java.lang.ProcessHandle",
+      "java.lang.Runtime",
+      "java.lang.RuntimePermission",
+      "java.lang.ScopedValue",
+      "java.lang.SecurityManager",
+      "java.lang.StackWalker",
+      "java.lang.Thread",
+      "java.lang.ThreadGroup",
+      "java.lang.ThreadLocal",
+      "java.util.ListResourceBundle",
+      "java.util.PropertyResourceBundle",
+      "java.util.ResourceBundle",
+      "java.util.ServiceLoader",
+      "java.util.Timer",
+      "java.util.TimerTask"
+    ],
+    "reflectionPackages": ["java.lang.invoke", "java.lang.reflect"],
+    "allowedMembers": {
+      "java.lang.Class": [
+        "cast",
+        "desiredAssertionStatus",
+        "equals",
+        "getComponentType",
+        "getEnumConstants",
+        "getName",
+        "getSimpleName",
+        "getSuperclass",
+        "getTypeName",
+        "hashCode",
+        "isArray",
+        "isAssignableFrom",
+        "isEnum",
+        "isInstance",
+        "isInterface",
+        "isRecord",
+        "toString"
+      ],
+      "java.lang.System": [
+        "arraycopy",
+        "currentTimeMillis",
+        "identityHashCode",
+        "lineSeparator",
+        "nanoTime"
+      ]
+    },
+    "forbiddenMembers": [
+      "java.lang.Boolean.getBoolean",
+      "java.lang.Integer.getInteger",
+      "java.lang.Long.getLong"
+    ],
+    "reasons": {
+      "java.lang.System.out": "There is no console. Use the SDK's LogEffect to write a log line.",
+      "java.lang.System.err": "There is no console. Use the SDK's LogEffect to write a log line.",
+      "java.util.Formatter": "It can write files. Use String.format.",
+      "java.net": "Games have no network.",
+      "javax.net": "Games have no network.",
+      "java.io": "Games have no files and no console. Use the SDK's LogEffect to write a log line.",
+      "java.nio": "Games have no files.",
+      "java.util.concurrent": "A game runs in one thread.",
+      "java.util.random": "Use java.util.Random with the seed.",
+      "java.security": "Use java.util.Random with the seed.",
+      "com.fasterxml.jackson": "Only Jackson's annotations are allowed. The platform reads and writes the state."
+    },
+    "reservedPackages": [
+      "java",
+      "javax",
+      "jdk",
+      "sun",
+      "com.sun",
+      "com.fasterxml.jackson",
+      "io.turnbase.bundle",
+      "io.turnbase.gamehost",
+      "io.turnbase.gdk",
+      "io.turnbase.serialization"
+    ],
+    "bootstraps": [
+      "java.lang.invoke.LambdaMetafactory.metafactory",
+      "java.lang.invoke.LambdaMetafactory.altMetafactory",
+      "java.lang.invoke.StringConcatFactory.makeConcat",
+      "java.lang.invoke.StringConcatFactory.makeConcatWithConstants",
+      "java.lang.runtime.ObjectMethods.bootstrap",
+      "java.lang.runtime.SwitchBootstraps.typeSwitch",
+      "java.lang.runtime.SwitchBootstraps.enumSwitch",
+      "java.lang.invoke.ConstantBootstraps.invoke"
+    ],
+    "random": [
+      "java.lang.Math.random()*",
+      "java.lang.StrictMath.random()*",
+      "java.util.Collections.shuffle(Ljava/util/List;)V",
+      "java.util.Random.<init>()V",
+      "java.util.SplittableRandom.<init>()V",
+      "java.util.UUID.randomUUID()*"
+    ],
+    "clock": [
+      "java.lang.System.currentTimeMillis()*",
+      "java.lang.System.nanoTime()*",
+      "java.time.*.now(*",
+      "java.time.Clock.system*",
+      "java.time.Clock.tick*",
+      "java.util.Calendar.getInstance(*",
+      "java.util.Date.<init>()V",
+      "java.util.GregorianCalendar.<init>()V"
+    ],
+    "manifestAttributes": [
+      "Add-Exports",
+      "Add-Opens",
+      "Agent-Class",
+      "Boot-Class-Path",
+      "Class-Path",
+      "Enable-Native-Access",
+      "Launcher-Agent-Class",
+      "Premain-Class"
+    ]
+  },
+  "frontend": {
+    "maxScriptBytes": 8388608,
+    "harmlessAddresses": ["http://www.w3.org/", "https://www.w3.org/", "https://react.dev/"],
+    "runsText": ["eval", "Function", "execScript"],
+    "watchedNames": [
+      "RTCPeerConnection",
+      "document.cookie",
+      "cookieStore",
+      "navigator.serviceWorker",
+      "webkitRTCPeerConnection"
+    ],
+    "minerNames": [
+      "coinhive",
+      "coinimp",
+      "cryptoloot",
+      "cryptonight",
+      "jsecoin",
+      "minero.cc",
+      "stratum+tcp",
+      "webminepool",
+      "xmrig"
+    ],
+    "minified": {
+      "minCodeChars": 1000,
+      "longLineChars": 300,
+      "maxLongLineShare": 0.5,
+      "shortNameChars": 2,
+      "maxShortNameShare": 0.6,
+      "minShortNames": 50,
+      "windowCodeChars": 10000
+    },
+    "hidden": {
+      "scrambledNames": 10,
+      "escapedShare": 0.5,
+      "escapedMinChars": 200,
+      "encodedTextChars": 2000,
+      "encodedTextEntropy": 5.0
+    }
+  },
+  "files": {
+    "images": ["avif", "gif", "ico", "jpeg", "jpg", "png", "webp"],
+    "sounds": ["m4a", "mp3", "mp4", "ogg", "wav", "webm"],
+    "fonts": ["otf", "ttf", "woff", "woff2"],
+    "text": ["css", "csv", "glsl", "html", "js", "json", "map", "md", "mjs", "svg", "txt"],
+    "other": ["wasm"],
+    "namesWithoutType": ["AUTHORS", "COPYING", "LICENSE", "NOTICE", "README"],
+    "hiddenNames": ["__MACOSX", "Desktop.ini", "Thumbs.db", "desktop.ini"],
+    "programs": [
+      "apk",
+      "app",
+      "bat",
+      "class",
+      "cmd",
+      "com",
+      "dll",
+      "dylib",
+      "exe",
+      "msi",
+      "ps1",
+      "py",
+      "sh",
+      "so",
+      "vbs"
+    ]
+  },
+  "libraries": [
+    { "name": "jQuery", "pattern": "jQuery (?:JavaScript Library )?v(\\d+\\.\\d+\\.\\d+)", "safeFrom": "3.5.0", "advisory": "CVE-2020-11022" },
+    { "name": "Lodash", "pattern": "[Ll]odash (?:v|@)?(\\d+\\.\\d+\\.\\d+)", "safeFrom": "4.17.21", "advisory": "CVE-2021-23337" },
+    { "name": "Handlebars", "pattern": "handlebars v(\\d+\\.\\d+\\.\\d+)", "safeFrom": "4.7.7", "advisory": "CVE-2021-23369" },
+    { "name": "Moment.js", "pattern": "moment\\.js\\s{1,8}//! version : (\\d+\\.\\d+\\.\\d+)", "safeFrom": "2.29.4", "advisory": "CVE-2022-31129" },
+    { "name": "Log4j", "maven": "org.apache.logging.log4j:log4j-core", "safeFrom": "2.17.1", "advisory": "CVE-2021-44832" },
+    { "name": "Commons Text", "maven": "org.apache.commons:commons-text", "safeFrom": "1.10.0", "advisory": "CVE-2022-42889" },
+    { "name": "Commons Collections", "maven": "commons-collections:commons-collections", "safeFrom": "3.2.2", "advisory": "CVE-2015-7501" },
+    { "name": "SnakeYAML", "maven": "org.yaml:snakeyaml", "safeFrom": "2.0", "advisory": "CVE-2022-1471" },
+    { "name": "Gson", "maven": "com.google.code.gson:gson", "safeFrom": "2.8.9", "advisory": "CVE-2022-25647" }
+  ],
+  "notDecided": [
+    "Pretending to be another person, company or game.",
+    "Pictures, sounds, texts or names used without permission.",
+    "Hateful, sexual or illegal content, and content that does not fit the declared age rating.",
+    "Mining coins, showing advertisements or tracking players.",
+    "Asking players for passwords, payments or personal data.",
+    "Cheating players: hidden odds, rigged results or rules that differ from the description."
+  ]
+}

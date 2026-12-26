@@ -44,6 +44,10 @@ public final class ManifestValidator {
           "frontend",
           "infoDoc",
           "credits",
+          "ageRating",
+          "contentWarnings",
+          "license",
+          "assetCredits",
           "tags",
           "capabilities",
           "teamTemplates",
@@ -54,6 +58,8 @@ public final class ManifestValidator {
   private static final Set<String> TEAM_TEMPLATE_KEYS = Set.of("name", "size", "count");
   private static final Set<String> CREDITS_KEYS =
       Set.of("designers", "artists", "publisher", "year");
+  private static final Set<String> ASSET_CREDIT_KEYS =
+      Set.of("name", "author", "license", "source");
   private static final Set<String> RANGE_KEYS = Set.of("min", "max");
   private static final Set<String> PARAMETER_COMMON_KEYS =
       Set.of("key", "displayName", "type", "default");
@@ -237,6 +243,17 @@ public final class ManifestValidator {
     warnUnknownKeys(
         manifest.path("capabilities"), "manifest.capabilities", CAPABILITIES_KEYS, warnings);
     warnUnknownKeys(manifest.path("credits"), "manifest.credits", CREDITS_KEYS, warnings);
+
+    JsonNode assetCredits = manifest.path("assetCredits");
+    if (assetCredits.isArray()) {
+      for (int i = 0; i < assetCredits.size(); i++) {
+        warnUnknownKeys(
+            assetCredits.get(i),
+            "manifest.assetCredits[%d]".formatted(i),
+            ASSET_CREDIT_KEYS,
+            warnings);
+      }
+    }
 
     JsonNode teamTemplates = manifest.path("teamTemplates");
     if (teamTemplates.isArray()) {

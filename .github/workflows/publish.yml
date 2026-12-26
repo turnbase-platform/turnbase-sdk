@@ -108,4 +108,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           find "$RUNNER_TEMP/site/maven" -name '*.jar' -exec cp {} "$RUNNER_TEMP/assets/" \;
+          # The upload check a developer runs on a finished bundle.
+          cp bundle-validator/target/turnbase-check.jar "$RUNNER_TEMP/assets/"
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "$RUNNER_TEMP"/assets/*

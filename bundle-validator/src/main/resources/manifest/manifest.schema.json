@@ -115,6 +115,71 @@
         }
       }
     },
+    "ageRating": {
+      "description": "Youngest age the game is meant for, on the PEGI steps. Optional here; the scan rule TB-MF-001 requires it (manifest-schema.md `Declarations about content`).",
+      "type": "integer",
+      "enum": [3, 7, 12, 16, 18]
+    },
+    "contentWarnings": {
+      "description": "What the game contains that players may want to avoid. An empty array declares that there is nothing. Optional here; required by the scan rule TB-MF-002.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "violence",
+          "blood",
+          "horror",
+          "gambling",
+          "alcohol-tobacco-drugs",
+          "strong-language",
+          "sexual-content",
+          "discrimination",
+          "flashing-lights"
+        ]
+      }
+    },
+    "license": {
+      "description": "Licence of the game itself: an SPDX identifier or a short text such as `All rights reserved`. Optional here; required by the scan rule TB-MF-003.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "assetCredits": {
+      "description": "Pictures, sounds, fonts and code made by others. An empty array declares that everything is the author's own work. Optional here; required by the scan rule TB-MF-004.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["name", "author", "license"],
+        "properties": {
+          "name": {
+            "description": "What was used.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "author": {
+            "description": "Who made it.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "license": {
+            "description": "Licence it is used under.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source": {
+            "description": "Where it was taken from.",
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^https?://[^\\s]+$"
+          }
+        }
+      }
+    },
     "tags": {
       "description": "1–10 free-form tags, each 1–24 characters (FR-MANIFEST-006, game-catalog.md FR-GAME-003).",
       "type": "array",

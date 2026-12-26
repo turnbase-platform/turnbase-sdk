@@ -4,6 +4,8 @@ import io.turnbase.bundle.BundleValidator;
 import io.turnbase.bundle.Finding;
 import io.turnbase.bundle.Severity;
 import io.turnbase.bundle.VersionOrdering;
+import io.turnbase.bundle.scan.ContentScanner;
+import io.turnbase.bundle.scan.ScanReport;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -11,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -51,12 +54,19 @@ public final class PreLaunchCheck {
    *
    * @param findings every finding, plus the harness's own {@link #GDK_RANGE_UNCHECKED} warning
    * @param validation the validator's result, for the launcher to read the manifest from
+   * @param content what the content rules found, or empty when the bundle is not valid
    * @param launch whether the launch may proceed
    */
   public record Outcome(
-      List<Finding> findings, BundleValidator.Result validation, boolean launch) {}
+      List<Finding> findings,
+      BundleValidator.Result validation,
+      Optional<ScanReport> content,
+      boolean launch) {}
 
   /**
+   * Checks the project. The content rules decide what may be uploaded, not what may be tried out,
+   * so they are reported and never stop a launch.
+   *
    * @param projectDir the game project directory
    * @param config the harness configuration
    * @return the outcome; {@code launch} is false for any fatal finding, and for any warning when
@@ -74,7 +84,10 @@ public final class PreLaunchCheck {
     // The range warning is unconditional, so it must not trip failOnWarnings by itself.
     boolean warned = result.findings().stream().anyMatch(f -> f.severity() == Severity.WARNING);
     return new Outcome(
-        List.copyOf(findings), result, !fatal && !(config.failOnWarnings() && warned));
+        List.copyOf(findings),
+        result,
+        result.bundle().map(new ContentScanner()::scan),
+        !fatal && !(config.failOnWarnings() && warned));
   }
 
   /** Zips a project directory in memory, leaving out {@code harness.json}. */

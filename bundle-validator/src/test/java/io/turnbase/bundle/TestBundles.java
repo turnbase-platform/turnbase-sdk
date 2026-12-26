@@ -35,6 +35,33 @@ public final class TestBundles {
             "frontend/main.js", "console.log('hi');".getBytes(UTF_8)));
   }
 
+  /** The same game with the four declarations the content rules ask for, so it passes the scan. */
+  public static byte[] declaredChessBundle() {
+    return declaredChessBundle("console.log('hi');");
+  }
+
+  /** {@link #declaredChessBundle()} with this script as its whole frontend. */
+  public static byte[] declaredChessBundle(String script) {
+    Map<String, byte[]> classes = compileChessClasses();
+    String declared =
+        chessManifest("1.0.0", "frontend/main.js")
+            .replace(
+                "\"tags\"",
+                "\"ageRating\":3,\"contentWarnings\":[],\"license\":\"Apache-2.0\","
+                    + "\"assetCredits\":[],\"tags\"");
+    return zipOf(
+        Map.of(
+            "manifest.json", declared.getBytes(UTF_8),
+            "backend/game.jar",
+                zipOf(
+                    Map.of(
+                        "com/example/ChessGame.class",
+                        classes.get("com/example/ChessGame"),
+                        "com/example/ChessState.class",
+                        classes.get("com/example/ChessState"))),
+            "frontend/main.js", script.getBytes(UTF_8)));
+  }
+
   public static byte[] chessBundleMissingFrontendEntry(String version) {
     Map<String, byte[]> classes = compileChessClasses();
     byte[] backendJar =

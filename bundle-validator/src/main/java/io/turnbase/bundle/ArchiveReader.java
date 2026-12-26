@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * both far below the thresholds that would ever require it, so a Zip64 end-of-central-directory
  * marker is treated as unsupported and rejected under {@code bundle.archive.format}.
  */
-class ArchiveReader {
+public class ArchiveReader {
 
   private static final int EOCD_SIGNATURE = 0x06054b50;
   private static final int CDFH_SIGNATURE = 0x02014b50;
@@ -35,10 +35,25 @@ class ArchiveReader {
   private static final int MAX_DEPTH = 32;
   private static final int RATIO_FREE_BYTES = 1_000_000;
 
-  record Limits(
+  /**
+   * How much an archive may hold.
+   *
+   * @param maxTotalUncompressed most bytes of all entries together
+   * @param maxEntryUncompressed most bytes of one entry
+   * @param maxRatio highest compression ratio
+   * @param maxEntryCount most entries
+   */
+  public record Limits(
       long maxTotalUncompressed, long maxEntryUncompressed, int maxRatio, int maxEntryCount) {}
 
-  ArchiveReadResult read(byte[] zipBytes, Limits limits) {
+  /**
+   * Reads every entry, or says why the archive was refused.
+   *
+   * @param zipBytes the archive
+   * @param limits how much it may hold
+   * @return the entries, or the errors
+   */
+  public ArchiveReadResult read(byte[] zipBytes, Limits limits) {
     try {
       return readInternal(zipBytes, limits);
     } catch (CeilingBreachException e) {

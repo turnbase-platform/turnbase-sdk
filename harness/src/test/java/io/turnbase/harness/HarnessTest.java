@@ -50,6 +50,16 @@ class HarnessTest {
   }
 
   @Test
+  void contentRulesAreCheckedButNeverStopALaunch() throws Exception {
+    Path project = Projects.project(tmp, Projects.GOOD_STATE);
+    PreLaunchCheck.Outcome out = PreLaunchCheck.run(project, cfg(true, true));
+    assertThat(out.content().orElseThrow().passed()).isFalse();
+    assertThat(out.launch()).isTrue();
+    Files.delete(project.resolve("frontend/main.js"));
+    assertThat(PreLaunchCheck.run(project, cfg(true, false)).content()).isEmpty();
+  }
+
+  @Test
   void harnessJsonIsNotPartOfTheValidatedBundle() throws Exception {
     Path project = Projects.project(tmp, Projects.GOOD_STATE);
     Files.writeString(

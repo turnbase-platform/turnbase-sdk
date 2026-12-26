@@ -53,6 +53,17 @@ class LaunchTest {
   }
 
   @Test
+  void contentFindingsArePrintedAndDoNotStopTheLaunch() throws Exception {
+    Path project = Projects.project(tmp, Projects.GOOD_STATE);
+    try (HarnessServer server = HarnessLauncher.launch(project, 0, out)) {
+      assertThat(captured.toString(StandardCharsets.UTF_8))
+          .contains("FAIL    TB-MF-001  manifest.json  \"ageRating\" is missing.")
+          .contains("The upload check would refuse this game")
+          .contains("Harness ready");
+    }
+  }
+
+  @Test
   void shellIsAnotherOriginAndFramesTheGameOrigin() throws Exception {
     Path project = Projects.project(tmp, Projects.GOOD_STATE);
     try (HarnessServer server = HarnessLauncher.launch(project, 0, out)) {

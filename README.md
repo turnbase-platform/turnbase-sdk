@@ -22,7 +22,7 @@ either, you're looking for one of those.
 ## Build
 
 ```bash
-./mvnw spotless:apply              # before opening a PR, not after CI rejects it
+./mvnw spotless:apply              # before merging, not after CI rejects it
 ./mvnw verify                      # enforcer -> spotless -> checkstyle -> Error Prone/NullAway -> tests -> jacoco
 ./mvnw install                     # to the local repository
 

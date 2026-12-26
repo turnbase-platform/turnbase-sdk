@@ -91,6 +91,16 @@ jobs:
           (cd "$d" && npm init -y >/dev/null && npm install --no-audit --no-fund "$RUNNER_TEMP"/assets/turnbase-platform-gdk-*.tgz)
           test -f "$d/node_modules/@turnbase-platform/gdk/package.json"
 
+      - name: Collect the release's jars
+        # Before anything is public, and in a dry run too. The tree also holds earlier releases, so
+        # only this version's jars are taken. turnbase-check.jar is the upload check a developer runs
+        # on a finished bundle.
+        run: |
+          find "$RUNNER_TEMP/site/maven" -path "*/$VERSION/*.jar" -exec cp {} "$RUNNER_TEMP/assets/" \;
+          cp bundle-validator/target/turnbase-check.jar "$RUNNER_TEMP/assets/"
+          java -jar "$RUNNER_TEMP/assets/turnbase-check.jar" --guidelines | cmp - docs/game-guidelines.md
+          ls -l "$RUNNER_TEMP/assets"
+
       - name: Publish to gh-pages
         if: env.DRY_RUN != 'true'
         working-directory: ${{ runner.temp }}/site
@@ -107,7 +117,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          find "$RUNNER_TEMP/site/maven" -name '*.jar' -exec cp {} "$RUNNER_TEMP/assets/" \;
-          # The upload check a developer runs on a finished bundle.
-          cp bundle-validator/target/turnbase-check.jar "$RUNNER_TEMP/assets/"
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "$RUNNER_TEMP"/assets/*
